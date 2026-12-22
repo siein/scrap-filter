@@ -43,5 +43,5 @@ Initial scaffold.
   label taxonomy, CODEOWNERS, Dependabot.
 - README, CONTRIBUTING, ARCHITECTURE, CODE_OF_CONDUCT, SECURITY and MIT LICENSE.
 
-[Unreleased]: https://github.com/mohamednageh7/scrap-filter/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/mohamednageh7/scrap-filter/releases/tag/v0.1.0
+[Unreleased]: https://github.com/siein/scrap-filter/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/siein/scrap-filter/releases/tag/v0.1.0

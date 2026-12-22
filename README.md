@@ -7,7 +7,7 @@
 <p align="center"><em>Only see what you actually care about.</em></p>
 
 <p align="center">
-  <a href="https://github.com/mohamednageh7/scrap-filter/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/mohamednageh7/scrap-filter/ci.yml?branch=main&label=build"></a>
+  <a href="https://github.com/siein/scrap-filter/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/siein/scrap-filter/ci.yml?branch=main&label=build"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
   <a href="CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/version-0.1.0-brightgreen.svg"></a>
   <a href="CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-00e676.svg"></a>
@@ -56,7 +56,7 @@ _Screenshots coming soon: options page, YouTube before/after._
 You need **Node.js 22+** (see `.nvmrc`) and **pnpm 10** (`corepack enable` activates the right one).
 
 ```bash
-git clone https://github.com/mohamednageh7/scrap-filter.git
+git clone https://github.com/siein/scrap-filter.git
 cd scrap-filter
 corepack enable
 pnpm install

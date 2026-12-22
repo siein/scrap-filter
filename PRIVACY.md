@@ -42,5 +42,5 @@ If this policy changes, the new version will be published in this repository wit
 
 ## Contact
 
-Questions or concerns: open an issue at <https://github.com/mohamednageh7/scrap-filter/issues>.
+Questions or concerns: open an issue at <https://github.com/siein/scrap-filter/issues>.
 For security problems, follow [SECURITY.md](SECURITY.md) and do not post them publicly.

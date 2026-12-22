@@ -37,7 +37,7 @@ Look for the labels `good-first-issue`, `help-wanted`, `platform:facebook`, `pla
 **Requirements:** Node.js 22+ (`.nvmrc`), Git, and pnpm 10 (`corepack enable` installs the pinned version). Please use **pnpm**, not npm or yarn: the lockfile and a few build workarounds depend on it.
 
 ```bash
-git clone https://github.com/mohamednageh7/scrap-filter.git
+git clone https://github.com/siein/scrap-filter.git
 cd scrap-filter
 corepack enable
 pnpm install          # also installs the pre-commit hook (husky)

@@ -22,7 +22,7 @@ GitHub repository description if you link to it from the listing.
 
 - [ ] Replace the remaining placeholder: the Gecko id `scrap-filter@example.invalid` in `package.json`
       (use an id or domain you control; it can't change later). Only needed for Firefox.
-- [ ] Privacy policy URL for the store form: `https://github.com/mohamednageh7/scrap-filter/blob/main/PRIVACY.md`
+- [ ] Privacy policy URL for the store form: `https://github.com/siein/scrap-filter/blob/main/PRIVACY.md`
 - [ ] Version in `package.json` matches `CHANGELOG.md`.
 - [ ] Build from a clean checkout: `pnpm install --frozen-lockfile && pnpm build`.
 - [ ] Take real screenshots (stores need them) and a 128px icon (`assets/icons`).
