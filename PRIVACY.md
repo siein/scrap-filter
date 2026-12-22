@@ -7,10 +7,11 @@ This policy explains what data it handles. The short version: **it reads page co
 
 ## What data the extension handles
 
-| Data                                                                      | Where it lives                                                             | Why                                                                      |
-| ------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| The keywords you type (interests, blocked words) and your on/off settings | Your browser's extension storage (`storage.sync`), managed by your browser | So your filter persists and follows your devices if you use browser sync |
-| Titles, captions, post text and author names shown on the page            | In memory, in your browser tab, only while the page is open                | To compare them with your keywords and decide whether to hide an item    |
+| Data                                                                      | Where it lives                                                                | Why                                                                      |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| The keywords you type (interests, blocked words) and your on/off settings | Your browser's extension storage (`storage.sync`), managed by your browser    | So your filter persists and follows your devices if you use browser sync |
+| The ids of posts you hide by hand with the on-page button                 | Your browser's local extension storage (`storage.local`), on this device only | So hidden posts stay hidden after a reload                               |
+| Titles, captions, post text and author names shown on the page            | In memory, in your browser tab, only while the page is open                   | To compare them with your keywords and decide whether to hide an item    |
 
 ## Website content
 
@@ -32,7 +33,7 @@ You can remove your keywords at any time from the extension's options page, or b
 
 ## Permissions
 
-- `storage`: saves your keywords and settings.
+- `storage`: saves your keywords, settings and the list of posts you hid by hand.
 - `scripting`: registers a script on YouTube pages that reads the page's own video data so titles can be matched against your keywords.
 - Access to `https://www.youtube.com/*`, `https://www.facebook.com/*` and `https://www.instagram.com/*`: reads feed item text and author names and hides items that don't match. Nothing is sent anywhere.
 

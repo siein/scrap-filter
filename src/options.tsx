@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { BRAND_NAME, BRAND_TAGLINE } from '~config/brand'
+import { clearManualHidden } from '~lib/manual-hidden'
 import { parseProfileStrict } from '~lib/storage/profile-schema'
 import { useProfile } from '~lib/use-profile'
 import type { FilterMode, PlatformId } from '~types'
@@ -82,6 +83,25 @@ export default function Options() {
         keywords={profile.blocked}
         onChange={(blocked) => update((p) => ({ ...p, blocked }))}
       />
+
+      <section className="card">
+        <h2>On-page button</h2>
+        <label className="row">
+          <input
+            type="checkbox"
+            checked={profile.showButton}
+            onChange={(e) => update((p) => ({ ...p, showButton: e.target.checked }))}
+          />
+          Show a hide button on each post and video
+        </label>
+        <p className="help">
+          Click it to hide that item, everything from its author, or anything mentioning a word from
+          it. Every hide can be undone.
+        </p>
+        <div className="row">
+          <button onClick={() => void clearManualHidden()}>Unhide everything I hid by hand</button>
+        </div>
+      </section>
 
       <section className="card">
         <h2>Platforms</h2>

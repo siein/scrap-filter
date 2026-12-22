@@ -8,6 +8,7 @@ const base: InterestProfile = {
   interests: [],
   blocked: [],
   platforms: { youtube: true, facebook: true, instagram: true },
+  showButton: true,
 }
 
 const post = (over: Partial<PostMetadata> = {}): PostMetadata => ({

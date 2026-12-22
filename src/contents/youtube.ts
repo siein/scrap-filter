@@ -1,7 +1,9 @@
 import type { PlasmoCSConfig } from 'plasmo'
 import { createYouTubeAdapter } from '~adapters/youtube/youtube-adapter'
 import type { YouTubeVideoInfo } from '~adapters/youtube/initial-data'
+import { withManualHidden } from '~lib/manual-hidden'
 import { requestClassification } from '~lib/messages'
+import { startOverlay } from '~lib/overlay'
 import { startRunner } from '~lib/runner'
 import { onProfileChange } from '~lib/storage/profile-storage'
 
@@ -27,7 +29,9 @@ function isVideoInfo(v: unknown): v is YouTubeVideoInfo {
 }
 
 const adapter = createYouTubeAdapter((id) => videos.get(id))
-const runner = startRunner({ adapter, classify: requestClassification })
+const runner = startRunner({ adapter, classify: withManualHidden(requestClassification) })
+// Top-left: YouTube shows its own watch-later/queue buttons at the top-right of thumbnails.
+startOverlay({ adapter, side: 'left', top: 8, offset: 8 })
 
 // Coalesce bursts of bridge messages into one cheap scan (also blunts a flooding page script).
 let scanTimer: ReturnType<typeof setTimeout> | undefined

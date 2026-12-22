@@ -28,12 +28,14 @@ export interface InterestProfile {
   /** Keywords that always cause an item to be hidden. */
   readonly blocked: readonly string[]
   readonly platforms: Readonly<Record<PlatformId, boolean>>
+  /** Show the small hide button on each post/video. */
+  readonly showButton: boolean
 }
 
 export interface ClassificationResult {
   readonly hide: boolean
   readonly reason:
-    'disabled' | 'blocked-keyword' | 'no-interest-match' | 'interest-match' | 'no-rules'
+    'disabled' | 'manual' | 'blocked-keyword' | 'no-interest-match' | 'interest-match' | 'no-rules'
   readonly matched: readonly string[]
 }
 

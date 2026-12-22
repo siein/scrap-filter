@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-22
+
+### Added
+
+- On-page hide button on every post and video (YouTube, Facebook, Instagram): hide one item, everything from its author, or anything mentioning a word from it, each with Undo.
+- Setting to turn the button off, and a button to unhide everything hidden by hand.
+
 ### Added
 
 - Facebook and Instagram adapters (beta), content scripts, and host permissions for both.
@@ -45,5 +52,6 @@ Initial scaffold.
   label taxonomy, CODEOWNERS, Dependabot.
 - README, CONTRIBUTING, ARCHITECTURE, CODE_OF_CONDUCT, SECURITY and MIT LICENSE.
 
-[Unreleased]: https://github.com/siein/scrap-filter/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/siein/scrap-filter/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/siein/scrap-filter/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/siein/scrap-filter/releases/tag/v0.1.0
