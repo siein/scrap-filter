@@ -2,7 +2,7 @@
   "name": "shit-filtration",
   "displayName": "Scrap Filter",
   "version": "0.1.0",
-  "description": "Hide posts, reels and videos that don't match your interests on YouTube, Facebook and Instagram.",
+  "description": "Hide YouTube videos and Shorts that don't match your interests. Filter by your own keywords, all locally in your browser.",
   "license": "MIT",
   "private": true,
   "packageManager": "pnpm@10.12.1",
@@ -35,6 +35,8 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "icons": "node scripts/build-icons.mjs",
+    "store-assets": "node scripts/build-store-assets.mjs",
+    "screenshots": "node scripts/capture-screenshots.mjs",
     "prepare": "husky"
   },
   "dependencies": {

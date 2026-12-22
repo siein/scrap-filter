@@ -3,7 +3,7 @@
 _Last updated: 2026-12-22_
 
 **Scrap Filter** (the "extension") hides items in your YouTube feed that don't match keywords you choose.
-This policy explains what data it handles. The short version: **it collects nothing and sends nothing anywhere.**
+This policy explains what data it handles. The short version: **it reads page content locally to do its job, and never stores it or sends anything anywhere.**
 
 ## What data the extension handles
 
@@ -12,9 +12,13 @@ This policy explains what data it handles. The short version: **it collects noth
 | The keywords you type (interests, blocked words) and your on/off settings | Your browser's extension storage (`storage.sync`), managed by your browser | So your filter persists and follows your devices if you use browser sync |
 | Titles, channel names and descriptions of videos shown on the page        | In memory, in your browser tab, only while the page is open                | To compare them with your keywords and decide whether to hide an item    |
 
+## Website content
+
+To decide whether to hide an item, the extension reads website content on YouTube pages: video titles, channel names and descriptions. This happens only inside your browser, in memory, and only while the page is open. The content is **not stored, logged, transmitted or shared**, and it is used only to compare against the keywords you chose.
+
 ## What the extension does NOT do
 
-- It does **not** collect, store or transmit personal information, browsing history or page content.
+- It does **not** store or transmit page content, personal information or browsing history.
 - It makes **no network requests** of its own. There is no server, no account, no analytics and no tracking.
 - It does **not** sell or share data with anyone, because it has no data to share.
 - It does **not** use remote code. All code ships inside the extension package.
