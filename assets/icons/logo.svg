@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Funnel filtering clutter into one highlighted result">
+  <!-- tile: keeps the charcoal funnel legible on dark toolbars -->
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="#EEF1F8"/>
+
+  <!-- junk entering the wide top: muted gray + red, low visual priority -->
+  <rect x="20" y="12" width="15" height="15" rx="3" fill="#9AA0B4" transform="rotate(-14 27 19)"/>
+  <circle cx="62" cy="18" r="8" fill="#E5484D"/>
+  <path d="M88 12 L103 14 L96 28 Z" fill="#9AA0B4" stroke="#9AA0B4" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="45" cy="34" r="4" fill="#9AA0B4"/>
+
+  <!-- funnel body -->
+  <path d="M18 42 H110 L76 74 V92 Q76 96 72 96 H56 Q52 96 52 92 V74 Z"
+        fill="#1A1A2E" stroke="#1A1A2E" stroke-width="6" stroke-linejoin="round"/>
+  <!-- one bit of junk still inside, about to be filtered -->
+  <circle cx="64" cy="58" r="4" fill="#9AA0B4"/>
+
+  <!-- the one thing that matters, glowing out of the bottom -->
+  <circle cx="64" cy="110" r="15" fill="#00E676" opacity="0.28"/>
+  <circle cx="64" cy="110" r="9.5" fill="#00E676"/>
+</svg>

@@ -1,0 +1,15 @@
+# Code owners are requested for review automatically.
+
+# Core logic: maintainer-owned
+/src/background/   @mohamednageh7
+/src/lib/          @mohamednageh7
+
+# Build, CI and governance
+/.github/          @mohamednageh7
+/package.json      @mohamednageh7
+/SECURITY.md       @mohamednageh7
+
+# Platform adapters are intentionally NOT listed: they are open for community ownership.
+# When someone becomes the long-term maintainer of an adapter, add a line such as:
+#   /src/adapters/facebook/   @their-handle
+#   /src/contents/facebook.ts @their-handle

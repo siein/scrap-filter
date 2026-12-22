@@ -1,0 +1,47 @@
+name: Bug report
+description: Something is broken or behaves unexpectedly
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Security problems:** do not file them here, see [SECURITY.md](../blob/main/SECURITY.md).
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [YouTube, Facebook, Instagram, Options page / popup, Not platform-specific]
+    validations:
+      required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options: [Chrome, Edge, Firefox, Safari, Other Chromium]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Browser and extension version
+      placeholder: 'Chrome 131, extension 0.1.0'
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Add the interest 'rust'\n2. Open youtube.com\n3. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, console output or the page URL
+      description: Please remove any personal information first.

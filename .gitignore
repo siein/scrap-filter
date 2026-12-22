@@ -1,0 +1,10 @@
+node_modules/
+build/
+.plasmo/
+coverage/
+playwright-report/
+test-results/
+*.zip
+.DS_Store
+.env*
+.parcel-cache/

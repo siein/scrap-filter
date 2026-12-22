@@ -1,0 +1,43 @@
+# Label taxonomy. Apply with: ./scripts/sync-labels.sh  (needs the GitHub CLI, `gh`)
+- name: bug
+  color: d73a4a
+  description: Something is not working
+- name: enhancement
+  color: a2eeef
+  description: New feature or improvement
+- name: good-first-issue
+  color: 7057ff
+  description: Good for newcomers
+- name: help-wanted
+  color: 008672
+  description: Extra attention is needed
+- name: platform:facebook
+  color: 1877f2
+  description: Facebook adapter
+- name: platform:instagram
+  color: c13584
+  description: Instagram adapter
+- name: platform:youtube
+  color: ff0000
+  description: YouTube adapter
+- name: area:classifier
+  color: fbca04
+  description: Keyword / semantic matching
+- name: area:ui
+  color: bfd4f2
+  description: Options page and popup
+- name: browser:firefox
+  color: e66000
+  description: Firefox-specific
+- name: browser:safari
+  color: 0fb5ee
+  description: Safari-specific
+- name: documentation
+  color: 0075ca
+  description: Improvements to docs
+- name: security
+  color: b60205
+  description: Security-related (never discuss exploits in public issues)
+- name: out-of-scope
+  color: ffffff
+  description: Conflicts with project scope (e.g. automating interactions)

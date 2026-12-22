@@ -1,0 +1,90 @@
+{
+  "name": "shit-filtration",
+  "displayName": "Scrap Filter",
+  "version": "0.1.0",
+  "description": "Hide posts, reels and videos that don't match your interests on YouTube, Facebook and Instagram.",
+  "license": "MIT",
+  "private": true,
+  "packageManager": "pnpm@10.12.1",
+  "pnpm": {
+    "overrides": {
+      "@mischnic/json-sourcemap": "0.1.0"
+    },
+    "onlyBuiltDependencies": [
+      "@parcel/watcher",
+      "@swc/core",
+      "esbuild",
+      "lmdb",
+      "msgpackr-extract",
+      "sharp"
+    ]
+  },
+  "scripts": {
+    "dev": "plasmo dev",
+    "build": "plasmo build --target=chrome-mv3 && plasmo build --target=firefox-mv3 && plasmo build --target=edge-mv3",
+    "build:chrome": "plasmo build --target=chrome-mv3",
+    "build:firefox": "plasmo build --target=firefox-mv3",
+    "build:edge": "plasmo build --target=edge-mv3",
+    "package:chrome": "plasmo package --target=chrome-mv3",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "icons": "node scripts/build-icons.mjs",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "plasmo": "0.90.5",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "webextension-polyfill": "0.12.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@playwright/test": "^1.50.0",
+    "@types/chrome": "^0.0.300",
+    "@types/node": "^22.0.0",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@types/webextension-polyfill": "^0.12.6",
+    "@vitest/coverage-v8": "^3.0.0",
+    "eslint": "^9.0.0",
+    "eslint-config-prettier": "^10.0.0",
+    "globals": "^15.0.0",
+    "husky": "^9.0.0",
+    "jsdom": "^26.0.0",
+    "lint-staged": "^15.0.0",
+    "prettier": "^3.4.0",
+    "sharp": "^0.34.0",
+    "typescript": "^5.7.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^3.0.0"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml,css}": [
+      "prettier --write"
+    ]
+  },
+  "manifest": {
+    "host_permissions": [
+      "https://www.youtube.com/*"
+    ],
+    "permissions": [
+      "storage"
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "scrap-filter@example.invalid"
+      }
+    }
+  }
+}

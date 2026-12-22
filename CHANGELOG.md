@@ -1,0 +1,47 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+> **Releasing:** every release must move the entries under `Unreleased` into a new
+> version heading (with the date), update the compare links at the bottom, and bump
+> `version` in `package.json` to match. See [CONTRIBUTING.md](CONTRIBUTING.md#releasing).
+
+## [Unreleased]
+
+### Added
+
+- Nothing yet.
+
+## [0.1.0] - 2026-12-22
+
+Initial scaffold.
+
+### Added
+
+- Plasmo (TypeScript + React) project building for `chrome-mv3`, `firefox-mv3` and `edge-mv3`
+  from one codebase. Safari is documented as a placeholder in `docs/SAFARI.md`.
+- Shared `PlatformAdapter` interface and a platform-agnostic content-script runner
+  (MutationObserver, debounce, reversible hiding, fail-open on errors).
+- **YouTube adapter**: DOM scanning, metadata from `ytInitialData` (page-world bridge) with a
+  DOM fallback, covering videos, Shorts and the newer lockup layouts.
+- **Keyword classification engine** (`src/lib/classifier`): whole-word and phrase matching,
+  allowlist/blocklist modes, blocked words that always win.
+- Background service worker that classifies on request, validating every message and sender.
+- Options page (React) to add, edit and remove interest and blocked keywords, toggle platforms,
+  and import/export the profile as JSON. Settings are stored in `storage.sync` through
+  `webextension-polyfill` and validated with zod.
+- Toolbar popup with an on/off switch.
+- Stub **Facebook** and **Instagram** adapters marked "contribute here", with an
+  implementation checklist in `ARCHITECTURE.md`.
+- Logo (SVG) and PNG icons at 16, 32, 48 and 128 px, plus a script to regenerate them.
+- Public display name behind a single constant (`src/config/brand.ts`).
+- Vitest unit tests, Playwright E2E scaffold, ESLint, Prettier, husky and lint-staged.
+- GitHub Actions CI (lint, typecheck, test, three-browser build), issue and PR templates,
+  label taxonomy, CODEOWNERS, Dependabot.
+- README, CONTRIBUTING, ARCHITECTURE, CODE_OF_CONDUCT, SECURITY and MIT LICENSE.
+
+[Unreleased]: https://github.com/mohamednageh7/scrap-filter/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/mohamednageh7/scrap-filter/releases/tag/v0.1.0
