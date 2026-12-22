@@ -48,7 +48,7 @@ jobs:
       - run: pnpm build:${{ matrix.target }}
       - name: Zip build
         run: cd build/${{ matrix.target }}-mv3-prod && zip -r ../../scrap-filter-${{ matrix.target }}.zip .
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: scrap-filter-${{ matrix.target }}
           path: scrap-filter-${{ matrix.target }}.zip
@@ -72,7 +72,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       # Extensions do not load in classic headless Chromium, so run headed under a virtual display.
       - run: xvfb-run --auto-servernum pnpm test:e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
