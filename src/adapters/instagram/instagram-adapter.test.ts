@@ -77,3 +77,53 @@ describe('instagram adapter', () => {
     expect(other.style.display).toBe('grid')
   })
 })
+
+describe('instagram reels viewer', () => {
+  // Shape confirmed on the live viewer: no <article>; each reel is a div around ONE video, the
+  // author is a /username/reels/ link, the caption is the longest dir="auto" text.
+  const REELS = `<main><div id="list">
+    <div id="r1"><div class="box"><video></video></div>
+      <a href="/someone/reels/">someone</a>
+      <span dir="auto">learning rust the fun way</span></div>
+    <div id="r2"><div class="box"><video></video></div></div>
+  </div></main>`
+
+  it('scans reels only on reel pages', () => {
+    document.body.innerHTML = REELS
+    expect(
+      createInstagramAdapter(() => '/reels/abc/')
+        .scan(document)
+        .map((e) => e.id),
+    ).toEqual(['r1', 'r2'])
+    expect(createInstagramAdapter(() => '/').scan(document)).toEqual([])
+  })
+
+  it('extracts author, source and caption', () => {
+    document.body.innerHTML = REELS
+    const a = createInstagramAdapter(() => '/reels/')
+    expect(a.extractMetadata(document.getElementById('r1')!)).toMatchObject({
+      kind: 'reel',
+      author: 'someone',
+      title: 'learning rust the fun way',
+      source: { id: 'instagram:someone', name: 'someone' },
+    })
+    expect(a.extractMetadata(document.getElementById('r2')!)).toBeNull()
+  })
+
+  it('puts the button on the video box', () => {
+    document.body.innerHTML = REELS
+    const spot = createInstagramAdapter(() => '/reels/').buttonSpot!(document.getElementById('r1')!)
+    expect(spot?.target.className).toBe('box')
+    expect(spot?.viewer).toBe(true)
+  })
+
+  it('gives feed posts a source and no special button spot', () => {
+    document.body.innerHTML = FEED
+    const a = createInstagramAdapter(() => '/')
+    expect(a.extractMetadata(document.getElementById('a1')!)?.source).toEqual({
+      id: 'instagram:rustacean',
+      name: 'rustacean',
+    })
+    expect(a.buttonSpot!(document.getElementById('a1')!)).toBeNull()
+  })
+})

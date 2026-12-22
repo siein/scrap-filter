@@ -54,6 +54,13 @@ export function classify(post: PostMetadata, profile: InterestProfile): Classifi
     return { hide: false, reason: 'disabled', matched: [] }
   }
 
+  // A blocked channel/page/account is an exact identity match, so it never over- or under-matches
+  // the way a name used as a keyword can.
+  const source = post.source
+  if (source && profile.blockedSources.some((s) => s.id === source.id)) {
+    return { hide: true, reason: 'blocked-source', matched: [source.name] }
+  }
+
   const text = searchableText(post)
   const blocked = cleanTerms(profile.blocked).filter((t) => containsTerm(text, t))
   if (blocked.length > 0) {

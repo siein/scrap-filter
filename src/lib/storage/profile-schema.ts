@@ -13,6 +13,10 @@ export const profileSchema = z.object({
   platforms: z.object({ youtube: z.boolean(), facebook: z.boolean(), instagram: z.boolean() }),
   // Added after 0.1.0: older stored profiles lack it, so default instead of resetting everything.
   showButton: z.boolean().default(true),
+  blockedSources: z
+    .array(z.object({ id: z.string().max(200), name: z.string().max(200) }))
+    .max(200)
+    .default([]),
 })
 
 export const DEFAULT_PROFILE: InterestProfile = Object.freeze({
@@ -22,6 +26,7 @@ export const DEFAULT_PROFILE: InterestProfile = Object.freeze({
   blocked: [],
   platforms: Object.freeze({ youtube: true, facebook: true, instagram: true }),
   showButton: true,
+  blockedSources: [],
 })
 
 /** Validate untrusted data (storage, imported JSON). Falls back to defaults if invalid. */

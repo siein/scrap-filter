@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-22
+
+### Added
+
+- Hide a whole **YouTube channel, Facebook page or Instagram account** from the on-page menu. Matches the real identity (handle, profile id, username), not the name as a keyword. Manage them in Options.
+- Facebook and Instagram **Reels viewers** now get the button (placed on the video) and can be filtered.
+- After you hide something the site loads more so the gap fills in (reel viewers move on to the next reel). Rate-limited.
+
 ## [0.2.0] - 2026-12-22
 
 ### Added
@@ -52,6 +60,7 @@ Initial scaffold.
   label taxonomy, CODEOWNERS, Dependabot.
 - README, CONTRIBUTING, ARCHITECTURE, CODE_OF_CONDUCT, SECURITY and MIT LICENSE.
 
-[Unreleased]: https://github.com/siein/scrap-filter/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/siein/scrap-filter/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/siein/scrap-filter/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/siein/scrap-filter/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/siein/scrap-filter/releases/tag/v0.1.0

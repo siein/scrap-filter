@@ -9,6 +9,7 @@ const base: InterestProfile = {
   blocked: [],
   platforms: { youtube: true, facebook: true, instagram: true },
   showButton: true,
+  blockedSources: [],
 }
 
 const post = (over: Partial<PostMetadata> = {}): PostMetadata => ({
@@ -122,5 +123,40 @@ describe('classify: scripts without word spaces and field boundaries', () => {
   it('does not let a phrase match across the title/author boundary', () => {
     const p = post({ title: 'learn rust', author: 'Lab TV' })
     expect(classify(p, profile(['rust lab'])).hide).toBe(true)
+  })
+})
+
+describe('blocked sources', () => {
+  const post = {
+    id: '1',
+    platform: 'youtube' as const,
+    title: 'Learn rust',
+    author: 'Some Channel',
+    source: { id: 'youtube:@some', name: 'Some Channel' },
+    kind: 'video' as const,
+  }
+
+  it('hides by exact identity even when the title matches an interest', () => {
+    const profile = {
+      ...base,
+      interests: ['rust'],
+      blockedSources: [{ id: 'youtube:@some', name: 'Some Channel' }],
+    }
+    expect(classify(post, profile)).toMatchObject({ hide: true, reason: 'blocked-source' })
+  })
+
+  it('does not match a different source or a post without one', () => {
+    const profile = { ...base, blockedSources: [{ id: 'youtube:@other', name: 'Other' }] }
+    expect(classify(post, profile).hide).toBe(false)
+    expect(classify({ ...post, source: undefined }, profile).hide).toBe(false)
+  })
+
+  it('is ignored when the extension is disabled', () => {
+    const profile = {
+      ...base,
+      enabled: false,
+      blockedSources: [{ id: 'youtube:@some', name: 'Some Channel' }],
+    }
+    expect(classify(post, profile).reason).toBe('disabled')
   })
 })

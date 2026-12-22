@@ -1,33 +1,33 @@
-import type { PlatformAdapter, PostMetadata } from '~types'
+import type { ButtonSpot, PlatformAdapter, PostMetadata } from '~types'
 import { hashString } from '~lib/hash'
+import { findSingleVideoItems, longestText, videoBox } from '~lib/reels'
+import { facebookProfileRef, makeSource } from '~lib/sources'
 
 /**
- * Facebook feed adapter. Client-side hiding only: no automated likes, follows or posting.
+ * Facebook adapter: feed posts and the Reels viewer. Client-side hiding only: no automated
+ * likes, follows or posting.
  *
- * Facebook uses obfuscated, frequently rotated class names, so this relies on stable hooks:
- * role="feed", role="article", and link/aria patterns. All selectors live in SELECTORS so a DOM
- * change means a one-file fix.
- *
- * STATUS: checked against the live logged-in home page (Dec 2026): there is NO role="feed"
- * container, posts are role="article" elements without an aria-label, and comments/replies are
- * role="article" elements WITH an aria-label ("Comment by..."). Post-body markup could not be seen
- * (the feed only showed loading placeholders), so text/author selectors are still unverified.
+ * Facebook uses obfuscated, frequently rotated class names, so this relies on structure:
+ *  - posts: role="article" WITHOUT an aria-label (comments/replies carry one, e.g. "Comment by ...")
+ *    and there is no role="feed" container.
+ *  - reels (/reel/...): no articles; each reel is the highest ancestor of a single <video>, and it
+ *    contains the author's profile link and the caption.
+ * Checked against the live site (Dec 2026). Post-body markup was not observable (the feed only
+ * showed loading placeholders), so post text/author selectors are still unverified.
  * Facebook changes its markup often; see docs/VERIFY_LIVE.md.
  */
 export const SELECTORS = {
   article: '[role="article"]',
-  /** Post body text (several historical hooks, newest first). */
   message:
     '[data-ad-rendering-role="story_message"], [data-ad-comet-preview="message"], [data-ad-preview="message"]',
-  /** Author name link. */
   author: '[data-ad-rendering-role="profile_name"] a, h2 a, h3 a, h4 a',
   permalink:
     'a[href*="/posts/"], a[href*="/permalink"], a[href*="story_fbid"], a[href*="/videos/"], a[href*="/reel/"], a[href*="/watch/"]',
 } as const
 
 export const HIDDEN_ATTR = 'data-sf-hidden'
-
 const MAX_TEXT = 1500
+const REEL_PATH = /^\/(?:reel|reels)(?:\/|$)/
 
 function postIdFromHref(href: string): string | null {
   try {
@@ -40,29 +40,55 @@ function postIdFromHref(href: string): string | null {
   }
 }
 
-/**
- * Posts are articles with no aria-label and not nested in another article. Comments and replies
- * are articles too, but carry an aria-label ("Comment by ..."); that is locale-independent.
- */
+/** Posts are articles with no aria-label and not nested in another article. */
 function isPost(article: HTMLElement): boolean {
   return (
     !article.hasAttribute('aria-label') && article.parentElement?.closest(SELECTORS.article) == null
   )
 }
 
-export function createFacebookAdapter(): PlatformAdapter {
+/** First link that points at a profile/page and has visible text (the author's name). */
+function findAuthorLink(el: HTMLElement): { name: string; ref: string } | null {
+  for (const a of el.querySelectorAll<HTMLAnchorElement>('a[href]')) {
+    const ref = facebookProfileRef(a.getAttribute('href') ?? '')
+    const name = a.textContent?.trim()
+    if (ref && name) return { name: name.slice(0, 200), ref }
+  }
+  return null
+}
+
+export function createFacebookAdapter(
+  getPath: () => string = () => window.location.pathname,
+): PlatformAdapter {
+  const isReelItem = (el: HTMLElement) =>
+    !el.matches(SELECTORS.article) && !!el.querySelector('video')
+
   return {
     platform: 'facebook',
 
     matches: (url) => url.hostname === 'www.facebook.com' || url.hostname === 'facebook.com',
 
     scan(root) {
-      // Hide the article itself: walking up to a wrapper risks hiding containers that later
-      // posts load into, since the real page has no feed container to stop at.
-      return [...root.querySelectorAll<HTMLElement>(SELECTORS.article)].filter(isPost)
+      const posts = [...root.querySelectorAll<HTMLElement>(SELECTORS.article)].filter(isPost)
+      const reels = REEL_PATH.test(getPath()) ? findSingleVideoItems(root, SELECTORS.article) : []
+      return [...posts, ...reels]
     },
 
     extractMetadata(el): PostMetadata | null {
+      if (isReelItem(el)) {
+        const author = findAuthorLink(el)
+        const text = longestText(el, author?.name).slice(0, MAX_TEXT)
+        if (!author && !text) return null
+        return {
+          id: `r-${hashString(`${author?.ref ?? ''}|${text.slice(0, 200)}`)}`,
+          platform: 'facebook',
+          title: text || author?.name || '',
+          author: author?.name,
+          source: makeSource('facebook', author?.ref ?? null, author?.name),
+          kind: 'reel',
+        }
+      }
+
       const article = el.matches(SELECTORS.article)
         ? el
         : el.querySelector<HTMLElement>(SELECTORS.article)
@@ -71,16 +97,14 @@ export function createFacebookAdapter(): PlatformAdapter {
       const text = (
         article.querySelector(SELECTORS.message)?.textContent ??
         // Fallback: any substantial auto-direction text block that is not the header.
-        [...article.querySelectorAll<HTMLElement>('div[dir="auto"]')]
-          .map((d) => d.textContent?.trim() ?? '')
-          .sort((a, b) => b.length - a.length)[0] ??
-        ''
+        longestText(article)
       )
         .trim()
         .slice(0, MAX_TEXT)
 
-      const author =
-        article.querySelector(SELECTORS.author)?.textContent?.trim().slice(0, 200) || undefined
+      const authorEl = article.querySelector<HTMLAnchorElement>(SELECTORS.author)
+      const author = authorEl?.textContent?.trim().slice(0, 200) || undefined
+      const authorRef = authorEl ? facebookProfileRef(authorEl.getAttribute('href') ?? '') : null
 
       // Still a loading skeleton: nothing to classify yet, try again on the next scan.
       if (!text && !author) return null
@@ -90,7 +114,6 @@ export function createFacebookAdapter(): PlatformAdapter {
         ?.getAttribute('href')
       const id =
         (href && postIdFromHref(href)) || `h-${hashString(`${author ?? ''}|${text.slice(0, 200)}`)}`
-      const isReel = !!href && /\/reel\//.test(href)
 
       return {
         id,
@@ -98,8 +121,16 @@ export function createFacebookAdapter(): PlatformAdapter {
         // Posts have no title; the body is what the user's keywords should match.
         title: text || author || '',
         author,
-        kind: isReel ? 'reel' : 'post',
+        source: makeSource('facebook', authorRef, author),
+        kind: href && /\/reel\//.test(href) ? 'reel' : 'post',
       }
+    },
+
+    buttonSpot(el): ButtonSpot | null {
+      if (!isReelItem(el)) return null
+      const box = videoBox(el)
+      // The viewer's own mute button is top-left, so sit just to its right.
+      return box ? { target: box, side: 'left', top: 10, offset: 64, viewer: true } : null
     },
 
     hidePost(el) {
@@ -108,7 +139,6 @@ export function createFacebookAdapter(): PlatformAdapter {
     },
 
     restorePost(el) {
-      // Only undo what WE did.
       if (!el.hasAttribute(HIDDEN_ATTR)) return
       el.removeAttribute(HIDDEN_ATTR)
       el.style.removeProperty('display')

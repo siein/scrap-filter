@@ -104,6 +104,32 @@ export default function Options() {
       </section>
 
       <section className="card">
+        <h2>Hidden channels, pages and accounts</h2>
+        {profile.blockedSources.length === 0 ? (
+          <p className="help">None yet. Use the on-page button to hide everything from one.</p>
+        ) : (
+          profile.blockedSources.map((s) => (
+            <div className="row" key={s.id}>
+              <span>
+                {s.name} <small>({s.id.split(':')[0]})</small>
+              </span>
+              <button
+                aria-label={`Stop hiding ${s.name}`}
+                onClick={() =>
+                  update((p) => ({
+                    ...p,
+                    blockedSources: p.blockedSources.filter((x) => x.id !== s.id),
+                  }))
+                }
+              >
+                Remove
+              </button>
+            </div>
+          ))
+        )}
+      </section>
+
+      <section className="card">
         <h2>Platforms</h2>
         {PLATFORMS.map(({ id, label, ready }) => (
           <label className="row" key={id}>

@@ -97,3 +97,34 @@ describe('youtube adapter', () => {
     expect(el.style.display).toBe('flex')
   })
 })
+
+describe('youtube channel source', () => {
+  it('derives a stable channel identity from the channel link', () => {
+    document.body.innerHTML = `<ytd-video-renderer id="v">
+      <a href="/watch?v=aaa111"><span id="video-title">Learn Rust</span></a>
+      <ytd-channel-name><a href="/@FerrisTV">Ferris TV</a></ytd-channel-name></ytd-video-renderer>`
+    const a = createYouTubeAdapter()
+    expect(a.extractMetadata(document.getElementById('v')!)?.source).toEqual({
+      id: 'youtube:@ferristv',
+      name: 'Ferris TV',
+    })
+  })
+
+  it('also attaches it when the richer ytInitialData is used', () => {
+    document.body.innerHTML = `<ytd-video-renderer id="v"><a href="/watch?v=aaa111"></a>
+      <ytd-channel-name><a href="/channel/UCabc123">Chan</a></ytd-channel-name></ytd-video-renderer>`
+    const a = createYouTubeAdapter(() => ({
+      videoId: 'aaa111',
+      title: 'From JSON',
+      isShort: false,
+    }))
+    expect(a.extractMetadata(document.getElementById('v')!)?.source?.id).toBe('youtube:ucabc123')
+  })
+
+  it('has no source when the item exposes no channel link', () => {
+    document.body.innerHTML = `<ytd-video-renderer id="v"><a href="/watch?v=aaa111"><span id="video-title">T</span></a></ytd-video-renderer>`
+    expect(
+      createYouTubeAdapter().extractMetadata(document.getElementById('v')!)?.source,
+    ).toBeUndefined()
+  })
+})

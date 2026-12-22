@@ -1,4 +1,5 @@
-import type { PlatformAdapter, PostMetadata } from '~types'
+import type { PlatformAdapter, PostMetadata, PostSource } from '~types'
+import { loadMore } from '~lib/load-more'
 import { BRAND_NAME } from '~config/brand'
 import { suggestKeywords } from '~lib/keyword-suggestions'
 import { addManualHidden, manualKey, removeManualHidden } from '~lib/manual-hidden'
@@ -20,6 +21,7 @@ export interface OverlayOptions {
 }
 
 const ATTR = 'data-sf-btn'
+const NOUN = { youtube: 'channel', facebook: 'page', instagram: 'account' } as const
 const FUNNEL =
   '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>'
 
@@ -75,19 +77,51 @@ export function startOverlay(opts: OverlayOptions): { stop(): void } {
     })
   }
 
-  async function hideOne(el: HTMLElement, post: PostMetadata): Promise<void> {
+  async function changeSource(source: PostSource, add: boolean): Promise<void> {
+    const p = await loadProfile()
+    const has = p.blockedSources.some((s) => s.id === source.id)
+    if (add === has) return
+    await saveProfile({
+      ...p,
+      blockedSources: add
+        ? [...p.blockedSources, source]
+        : p.blockedSources.filter((s) => s.id !== source.id),
+    })
+  }
+
+  async function blockSource(el: HTMLElement, source: PostSource, viewer: boolean): Promise<void> {
+    try {
+      await changeSource(source, true)
+      toast(
+        `Hiding everything from ${source.name.slice(0, 40)}.`,
+        () => void changeSource(source, false),
+      )
+      loadMore(el, viewer, 700)
+    } catch {
+      toast('Could not save (too many blocked sources?).')
+    }
+  }
+
+  async function hideOne(el: HTMLElement, post: PostMetadata, viewer: boolean): Promise<void> {
     const key = manualKey(post)
     await addManualHidden(key)
     adapter.hidePost(el)
+    loadMore(el, viewer)
     toast('Hidden.', () => {
       void removeManualHidden(key)
       adapter.restorePost(el)
     })
   }
 
-  async function block(word: string, label: string): Promise<void> {
+  async function block(
+    el: HTMLElement,
+    word: string,
+    label: string,
+    viewer: boolean,
+  ): Promise<void> {
     try {
       await changeBlocked(word, true)
+      loadMore(el, viewer, 700)
       toast(`${label} hidden from now on.`, () => void changeBlocked(word, false))
     } catch {
       toast('Could not save (too many blocked words?).')
@@ -95,9 +129,13 @@ export function startOverlay(opts: OverlayOptions): { stop(): void } {
   }
 
   function attach(el: HTMLElement): void {
+    const spot = adapter.buttonSpot?.(el) ?? null
+    const target = spot?.target ?? el
+    const viewer = spot?.viewer === true
+    const btnSide = spot?.side ?? side
     const host = document.createElement('div')
     host.setAttribute(ATTR, '1')
-    host.style.cssText = `position:absolute;top:${top}px;${side}:${offset}px;z-index:2147483000`
+    host.style.cssText = `position:absolute;top:${spot?.top ?? top}px;${btnSide}:${spot?.offset ?? offset}px;z-index:2147483000`
     const root = host.attachShadow({ mode: 'closed' })
     root.innerHTML = `<style>${STYLE}</style><button class="fab" aria-label="${BRAND_NAME}: hide options" aria-haspopup="menu">${FUNNEL}</button>`
     const fab = root.querySelector<HTMLButtonElement>('.fab')!
@@ -138,7 +176,7 @@ export function startOverlay(opts: OverlayOptions): { stop(): void } {
       menu = document.createElement('div')
       menu.className = 'menu'
       menu.setAttribute('role', 'menu')
-      menu.style.cssText = side === 'right' ? 'right:0' : 'left:0'
+      menu.style.cssText = btnSide === 'right' ? 'right:0' : 'left:0'
 
       const item = (text: string, fn: () => void, parent: HTMLElement = menu!) => {
         const b = document.createElement('button')
@@ -151,12 +189,19 @@ export function startOverlay(opts: OverlayOptions): { stop(): void } {
         parent.append(b)
       }
 
-      item('Hide this', () => void hideOne(el, post))
-      if (post.author) {
+      item('Hide this', () => void hideOne(el, post, viewer))
+      if (post.source) {
+        const source = post.source
+        item(
+          `Hide everything from this ${NOUN[post.platform]}: ${source.name.slice(0, 36)}`,
+          () => void blockSource(el, source, viewer),
+        )
+      } else if (post.author) {
+        // No reliable identity on this item: fall back to matching the name as a keyword.
         const author = post.author
         item(
-          `Hide everything from ${author.slice(0, 40)}`,
-          () => void block(author, author.slice(0, 40)),
+          `Hide anything mentioning ${author.slice(0, 36)}`,
+          () => void block(el, author, author.slice(0, 40), viewer),
         )
       }
       const words = suggestKeywords(`${post.title} ${post.description ?? ''}`)
@@ -166,7 +211,7 @@ export function startOverlay(opts: OverlayOptions): { stop(): void } {
         hd.textContent = 'Hide anything mentioning:'
         const chips = document.createElement('div')
         chips.className = 'chips'
-        for (const w of words) item(w, () => void block(w, `"${w}"`), chips)
+        for (const w of words) item(w, () => void block(el, w, `"${w}"`, viewer), chips)
         menu.append(hd, chips)
       }
       root.append(menu)
@@ -175,15 +220,16 @@ export function startOverlay(opts: OverlayOptions): { stop(): void } {
       menu.querySelector<HTMLElement>('button')?.focus()
     })
 
-    if (getComputedStyle(el).position === 'static') el.style.position = 'relative'
-    el.append(host)
+    if (getComputedStyle(target).position === 'static') target.style.position = 'relative'
+    target.append(host)
     hosts.add(host)
   }
 
   function scan(): void {
     if (!active) return
     for (const el of adapter.scan(document)) {
-      if (el.querySelector(`:scope > [${ATTR}]`)) continue
+      const target = adapter.buttonSpot?.(el)?.target ?? el
+      if (target.querySelector(`:scope > [${ATTR}]`)) continue
       // Skip loading placeholders: there is nothing to hide yet.
       if (adapter.extractMetadata(el)) attach(el)
     }

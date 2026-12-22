@@ -80,3 +80,63 @@ describe('facebook adapter', () => {
     expect(other.style.display).toBe('flex')
   })
 })
+
+describe('facebook reels viewer', () => {
+  // Shape confirmed on the live viewer: no articles; a list whose children each hold ONE video and
+  // contain the author's profile link (/profile.php?id=...) and a caption.
+  const REELS = `<main><div id="list">
+    <div id="r1"><div class="box"><video></video></div>
+      <a href="/profile.php?id=1000123"></a>
+      <h3><a href="/profile.php?id=1000123">Cyber Theory</a></h3>
+      <div dir="auto">ARTEX explained: the hacking tool</div></div>
+    <div id="r2"><div class="box"><video></video></div></div>
+  </div></main>`
+
+  it('scans reels only on reel pages', () => {
+    document.body.innerHTML = REELS
+    expect(
+      createFacebookAdapter(() => '/reel/123')
+        .scan(document)
+        .map((e) => e.id),
+    ).toEqual(['r1', 'r2'])
+    expect(createFacebookAdapter(() => '/').scan(document)).toEqual([])
+  })
+
+  it('extracts author, source and caption, with a stable id', () => {
+    document.body.innerHTML = REELS
+    const a = createFacebookAdapter(() => '/reel/1')
+    const m = a.extractMetadata(document.getElementById('r1')!)
+    expect(m).toMatchObject({
+      kind: 'reel',
+      author: 'Cyber Theory',
+      title: 'ARTEX explained: the hacking tool',
+      source: { id: 'facebook:id:1000123', name: 'Cyber Theory' },
+    })
+    expect(a.extractMetadata(document.getElementById('r1')!)?.id).toBe(m?.id)
+  })
+
+  it('returns null for a reel that has not rendered its details', () => {
+    document.body.innerHTML = REELS
+    expect(
+      createFacebookAdapter(() => '/reel/1').extractMetadata(document.getElementById('r2')!),
+    ).toBeNull()
+  })
+
+  it('puts the button on the video box, right of the mute button', () => {
+    document.body.innerHTML = REELS
+    const spot = createFacebookAdapter(() => '/reel/1').buttonSpot!(document.getElementById('r1')!)
+    expect(spot?.target.className).toBe('box')
+    expect(spot).toMatchObject({ side: 'left', viewer: true })
+  })
+
+  it('gives feed posts a source from the author link', () => {
+    document.body.innerHTML = `<div><div role="article" id="p"><h3><a href="/some.page/">Some Page</a></h3>
+      <div data-ad-rendering-role="story_message">hello world</div></div></div>`
+    const a = createFacebookAdapter(() => '/')
+    expect(a.extractMetadata(document.getElementById('p')!)?.source).toEqual({
+      id: 'facebook:name:some.page',
+      name: 'Some Page',
+    })
+    expect(a.buttonSpot!(document.getElementById('p')!)).toBeNull()
+  })
+})

@@ -13,6 +13,7 @@ export const postSchema = z.object({
   title: str,
   description: str.optional(),
   author: str.optional(),
+  source: z.object({ id: z.string().max(200), name: str }).optional(),
   tags: z.array(str).max(100).optional(),
   kind: z.enum(['video', 'short', 'post', 'reel']),
 })

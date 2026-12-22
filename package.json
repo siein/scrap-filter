@@ -1,7 +1,7 @@
 {
   "name": "shit-filtration",
   "displayName": "Scrap Filter",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Hide posts, reels and videos that don't match your interests on YouTube, Facebook and Instagram. Your keywords, all local.",
   "license": "MIT",
   "private": true,

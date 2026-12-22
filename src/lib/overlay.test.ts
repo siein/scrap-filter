@@ -11,6 +11,7 @@ let profile = {
   blocked: [] as string[],
   platforms: { youtube: true, facebook: true, instagram: true },
   showButton: true,
+  blockedSources: [] as Array<{ id: string; name: string }>,
 }
 let profileCb: ((p: typeof profile) => void) | undefined
 
@@ -114,12 +115,55 @@ describe('overlay', () => {
     fabOf(p1).click()
     const menu = roots.get(hostOf(p1)!)!.querySelector('.menu')!
     const labels = [...menu.querySelectorAll('button')].map((b) => b.textContent)
-    expect(labels).toContain('Hide everything from Jane Doe')
+    expect(labels).toContain('Hide anything mentioning Jane Doe')
     expect(labels).toContain('kubernetes')
 
     ;[...menu.querySelectorAll('button')].find((b) => b.textContent === 'kubernetes')!.click()
     await flush()
     expect(saveProfile).toHaveBeenCalledWith(expect.objectContaining({ blocked: ['kubernetes'] }))
+    o.stop()
+  })
+
+  it('offers to hide a whole channel/page/account when the item has a source', async () => {
+    document.body.innerHTML = '<div class="post" id="p1"></div>'
+    const adapter = makeAdapter()
+    const base = adapter.extractMetadata
+    adapter.extractMetadata = (el) => ({
+      ...(base(el) as PostMetadata),
+      source: { id: 'facebook:name:jane', name: 'Jane Doe' },
+    })
+    const o = startOverlay({ adapter })
+    await flush()
+    const p1 = document.getElementById('p1')!
+    fabOf(p1).click()
+    const menu = roots.get(hostOf(p1)!)!.querySelector('.menu')!
+    const item = [...menu.querySelectorAll('button')].find((b) =>
+      b.textContent?.startsWith('Hide everything from this page'),
+    )!
+    expect(item.textContent).toContain('Jane Doe')
+    item.click()
+    await flush()
+    expect(saveProfile).toHaveBeenCalledWith(
+      expect.objectContaining({ blockedSources: [{ id: 'facebook:name:jane', name: 'Jane Doe' }] }),
+    )
+    o.stop()
+  })
+
+  it('places the button on the spot the adapter chooses (reel viewers)', async () => {
+    document.body.innerHTML = '<div class="post" id="p1"><div id="box"></div></div>'
+    const adapter = makeAdapter()
+    adapter.buttonSpot = (el) => ({
+      target: el.querySelector<HTMLElement>('#box')!,
+      side: 'left',
+      offset: 64,
+      viewer: true,
+    })
+    const o = startOverlay({ adapter })
+    await flush()
+    const box = document.getElementById('box')!
+    expect(box.querySelector('[data-sf-btn]')).not.toBeNull()
+    expect(document.getElementById('p1')!.querySelector(':scope > [data-sf-btn]')).toBeNull()
+    expect((box.querySelector('[data-sf-btn]') as HTMLElement).style.left).toBe('64px')
     o.stop()
   })
 

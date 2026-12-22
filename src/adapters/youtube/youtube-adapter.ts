@@ -1,5 +1,6 @@
 import type { PlatformAdapter, PostMetadata } from '~types'
 import type { YouTubeVideoInfo } from './initial-data'
+import { makeSource, youtubeChannelRef } from '~lib/sources'
 
 /**
  * All YouTube selectors live here so a DOM change means a one-file fix.
@@ -20,6 +21,8 @@ export const SELECTORS = {
   outerCell: 'ytd-rich-item-renderer',
   link: 'a[href*="/watch?v="], a[href*="/shorts/"]',
   title: '#video-title, h3, .yt-lockup-metadata-view-model-wiz__title, [title]',
+  channelLink:
+    'ytd-channel-name a[href], #channel-name a[href], a[href^="/@"], a[href^="/channel/"]',
   channel:
     'ytd-channel-name a, #channel-name a, .yt-content-metadata-view-model-wiz__metadata-text',
 } as const
@@ -59,6 +62,12 @@ export function createYouTubeAdapter(lookup: VideoLookup = () => undefined): Pla
       if (!id) return null
 
       const domAuthor = el.querySelector(SELECTORS.channel)?.textContent?.trim() || undefined
+      const channelHref = el.querySelector(SELECTORS.channelLink)?.getAttribute('href')
+      const source = makeSource(
+        'youtube',
+        channelHref ? youtubeChannelRef(channelHref) : null,
+        domAuthor,
+      )
 
       // Preferred source: ytInitialData (richer: description). Some layouts carry no author
       // there, so fill it from the DOM or blocking a channel name would silently not work.
@@ -69,6 +78,7 @@ export function createYouTubeAdapter(lookup: VideoLookup = () => undefined): Pla
           platform: 'youtube',
           title: info.title,
           author: info.author ?? domAuthor,
+          source,
           description: info.description,
           kind: info.isShort ? 'short' : 'video',
         }
@@ -83,6 +93,7 @@ export function createYouTubeAdapter(lookup: VideoLookup = () => undefined): Pla
         platform: 'youtube',
         title,
         author: domAuthor,
+        source,
         kind: href?.includes('/shorts/') ? 'short' : 'video',
       }
     },
