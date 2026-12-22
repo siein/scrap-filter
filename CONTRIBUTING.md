@@ -140,14 +140,14 @@ Breaking change: add `!` and a `BREAKING CHANGE:` footer.
 This is the main extension point. The short version (the full checklist and gotchas are in [ARCHITECTURE.md](ARCHITECTURE.md#implementing-a-new-adapter)):
 
 1. **Claim it.** Comment on the matching `platform:*` issue so two people don't build the same thing.
-2. **Create the adapter** in `src/adapters/<platform>/<platform>-adapter.ts` exporting `createXAdapter(): PlatformAdapter`. For Facebook/Instagram, edit the existing stub. Put all selectors in one block at the top.
+2. **Create the adapter** in `src/adapters/<platform>/<platform>-adapter.ts` exporting `createXAdapter(): PlatformAdapter`. Facebook and Instagram already exist: improve their selectors rather than starting over. Put all selectors in one block at the top.
 3. **Add a type id** if it's a new platform: extend `PlatformId` in `src/types/index.ts`, the zod enums in `src/lib/messages.ts` and `src/lib/storage/profile-schema.ts`, and the default `platforms` map.
 4. **Write tests first** with an HTML fixture in `tests/fixtures/<platform>/`. Cover: `scan` finds posts without duplicates, `extractMetadata` (including `null` for skeletons), and `hidePost`/`restorePost` round-trip.
 5. **Create the content script** `src/contents/<platform>.ts`. Copy [`youtube.ts`](src/contents/youtube.ts): set `config.matches`, build the adapter, call `startRunner`. Re-run on profile change.
 6. **Request the host permission** in `package.json` → `manifest.host_permissions`. Keep it as narrow as possible.
 7. **Enable it in the UI:** set `ready: true` for the platform in `src/options.tsx`.
 8. **Verify for real:** `pnpm build:chrome`, load it, set an allowlist that matches nothing, and confirm posts disappear; add a matching interest and confirm they stay. Repeat in Firefox.
-9. **Docs:** README status table, CHANGELOG (Unreleased). Remove the platform from `src/adapters/stubs.test.ts`.
+9. **Docs:** README status table, CHANGELOG (Unreleased).
 10. Open the PR and describe what you tested (browsers, logged in/out, page types).
 
 ## Testing across browsers

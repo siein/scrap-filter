@@ -1,39 +1,78 @@
-import type { PlatformAdapter } from '~types'
+import type { PlatformAdapter, PostMetadata } from '~types'
+import { hashString } from '~lib/hash'
 
 /**
- * ============================================================================
- *  CONTRIBUTE HERE: Instagram adapter (label: platform:instagram, good-first-issue)
- * ============================================================================
+ * Instagram feed adapter. Client-side hiding only: no automated likes, follows or posting.
  *
- * Status: STUB. It matches nothing and hides nothing, and is not wired to a content script.
+ * Instagram's class names are obfuscated, so this relies on semantic structure: <article> for
+ * posts, a header link for the author, and /p/<code>/ or /reel/<code>/ permalinks.
+ * All selectors live in SELECTORS so a DOM change means a one-file fix.
  *
- * To finish it you need to:
- *  1. scan():            find feed posts (`article` elements in the home feed) and Reels
- *                        (links containing "/reel/"). Class names are obfuscated; use
- *                        semantic tags and href patterns instead.
- *  2. extractMetadata(): return { id, platform: 'instagram', title (caption), author, kind }.
- *                        The id can come from the /p/<id>/ or /reel/<id>/ permalink.
- *                        Return null while the post is still a skeleton.
- *  3. hidePost()/restorePost(): reversible; hide the outermost wrapper so the feed has no gaps.
- *  4. Add tests with a saved HTML fixture in tests/fixtures/instagram/.
- *  5. Add src/contents/instagram.ts (copy src/contents/youtube.ts) and add
- *     "https://www.instagram.com/*" to manifest.host_permissions in package.json.
- *
- * Full checklist: ARCHITECTURE.md -> "Implementing a new adapter".
- * Rules: client-side hide/filter ONLY. No automated likes, follows, posting or clicking.
+ * STATUS: logic is covered by tests on synthetic markup. It still needs verification against the
+ * live, logged-in site (see docs/VERIFY_LIVE.md); Instagram changes its markup often.
  */
+export const SELECTORS = {
+  post: 'main article, article',
+  author: 'header a[href^="/"]:not([href*="/p/"]):not([href*="/reel/"])',
+  permalink: 'a[href*="/p/"], a[href*="/reel/"]',
+  /** Caption and comment text spans. */
+  text: 'h1, span[dir="auto"]',
+} as const
+
+export const HIDDEN_ATTR = 'data-sf-hidden'
+
+const MAX_TEXT = 1500
+
+function postIdFromHref(href: string): { id: string; reel: boolean } | null {
+  const m = /\/(p|reel)\/([\w-]+)/.exec(href)
+  return m ? { id: m[2] as string, reel: m[1] === 'reel' } : null
+}
+
 export function createInstagramAdapter(): PlatformAdapter {
   return {
     platform: 'instagram',
-    // TODO(contribute): return true for www.instagram.com once scan() is implemented.
-    matches: () => false,
-    // TODO(contribute): implement.
-    scan: () => [],
-    // TODO(contribute): implement.
-    extractMetadata: () => null,
-    // TODO(contribute): implement.
-    hidePost: () => undefined,
-    // TODO(contribute): implement.
-    restorePost: () => undefined,
+
+    matches: (url) => url.hostname === 'www.instagram.com' || url.hostname === 'instagram.com',
+
+    scan(root) {
+      return [...root.querySelectorAll<HTMLElement>(SELECTORS.post)]
+    },
+
+    extractMetadata(el): PostMetadata | null {
+      const author =
+        el.querySelector(SELECTORS.author)?.textContent?.trim().slice(0, 200) || undefined
+
+      const text = [...el.querySelectorAll<HTMLElement>(SELECTORS.text)]
+        .map((n) => n.textContent?.trim() ?? '')
+        .filter((t) => t && t !== author)
+        .join('\n')
+        .slice(0, MAX_TEXT)
+
+      // Still a loading skeleton: retry on the next scan.
+      if (!text && !author) return null
+
+      const href = el.querySelector<HTMLAnchorElement>(SELECTORS.permalink)?.getAttribute('href')
+      const parsed = href ? postIdFromHref(href) : null
+      const id = parsed?.id ?? `h-${hashString(`${author ?? ''}|${text.slice(0, 200)}`)}`
+
+      return {
+        id,
+        platform: 'instagram',
+        title: text || author || '',
+        author,
+        kind: parsed?.reel ? 'reel' : 'post',
+      }
+    },
+
+    hidePost(el) {
+      el.setAttribute(HIDDEN_ATTR, '1')
+      el.style.setProperty('display', 'none', 'important')
+    },
+
+    restorePost(el) {
+      if (!el.hasAttribute(HIDDEN_ATTR)) return
+      el.removeAttribute(HIDDEN_ATTR)
+      el.style.removeProperty('display')
+    },
   }
 }

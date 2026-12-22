@@ -2,7 +2,7 @@
 
 _Last updated: 2026-12-22_
 
-**Scrap Filter** (the "extension") hides items in your YouTube feed that don't match keywords you choose.
+**Scrap Filter** (the "extension") hides items in your YouTube, Facebook and Instagram feeds that don't match keywords you choose.
 This policy explains what data it handles. The short version: **it reads page content locally to do its job, and never stores it or sends anything anywhere.**
 
 ## What data the extension handles
@@ -10,11 +10,11 @@ This policy explains what data it handles. The short version: **it reads page co
 | Data                                                                      | Where it lives                                                             | Why                                                                      |
 | ------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | The keywords you type (interests, blocked words) and your on/off settings | Your browser's extension storage (`storage.sync`), managed by your browser | So your filter persists and follows your devices if you use browser sync |
-| Titles, channel names and descriptions of videos shown on the page        | In memory, in your browser tab, only while the page is open                | To compare them with your keywords and decide whether to hide an item    |
+| Titles, captions, post text and author names shown on the page            | In memory, in your browser tab, only while the page is open                | To compare them with your keywords and decide whether to hide an item    |
 
 ## Website content
 
-To decide whether to hide an item, the extension reads website content on YouTube pages: video titles, channel names and descriptions. This happens only inside your browser, in memory, and only while the page is open. The content is **not stored, logged, transmitted or shared**, and it is used only to compare against the keywords you chose.
+To decide whether to hide an item, the extension reads website content on YouTube, Facebook and Instagram pages: video titles, post text and captions, and channel or author names. This happens only inside your browser, in memory, and only while the page is open. The content is **not stored, logged, transmitted or shared**, and it is used only to compare against the keywords you chose.
 
 ## What the extension does NOT do
 
@@ -34,7 +34,7 @@ You can remove your keywords at any time from the extension's options page, or b
 
 - `storage`: saves your keywords and settings.
 - `scripting`: registers a script on YouTube pages that reads the page's own video data so titles can be matched against your keywords.
-- Access to `https://www.youtube.com/*`: reads feed item titles and channel names and hides items that don't match.
+- Access to `https://www.youtube.com/*`, `https://www.facebook.com/*` and `https://www.instagram.com/*`: reads feed item text and author names and hides items that don't match. Nothing is sent anywhere.
 
 ## Children
 

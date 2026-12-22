@@ -35,8 +35,8 @@ It only **hides content on your screen**. It never likes, follows, comments, pos
 | Platform  | Status                                                                                                                     |
 | --------- | -------------------------------------------------------------------------------------------------------------------------- |
 | YouTube   | ✅ Working. Verified on search results; home, Shorts and sidebar are covered by selectors but need more real-world testing |
-| Facebook  | 🧩 **Help wanted**: [stub with a checklist](ARCHITECTURE.md#implementing-a-new-adapter)                                    |
-| Instagram | 🧩 **Help wanted**: [stub with a checklist](ARCHITECTURE.md#implementing-a-new-adapter)                                    |
+| Facebook  | 🟡 **Beta**: implemented and unit-tested on synthetic markup; [verify on the live site](docs/VERIFY_LIVE.md)               |
+| Instagram | 🟡 **Beta**: implemented and unit-tested on synthetic markup; [verify on the live site](docs/VERIFY_LIVE.md)               |
 
 | Browser | Status                                                                                |
 | ------- | ------------------------------------------------------------------------------------- |
@@ -49,7 +49,7 @@ It only **hides content on your screen**. It never likes, follows, comments, pos
 
 <!-- TODO: add screenshots/GIFs to docs/images/ and link them here. -->
 
-_Screenshots coming soon: options page, YouTube before/after._
+See `store-assets/` for screenshots.
 
 ## Install from source
 

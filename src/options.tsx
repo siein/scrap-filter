@@ -8,8 +8,8 @@ import '~styles.css'
 
 const PLATFORMS: ReadonlyArray<{ id: PlatformId; label: string; ready: boolean }> = [
   { id: 'youtube', label: 'YouTube', ready: true },
-  { id: 'facebook', label: 'Facebook (coming soon)', ready: false },
-  { id: 'instagram', label: 'Instagram (coming soon)', ready: false },
+  { id: 'facebook', label: 'Facebook', ready: true },
+  { id: 'instagram', label: 'Instagram', ready: true },
 ]
 
 export default function Options() {

@@ -30,14 +30,16 @@ GitHub repository description if you link to it from the listing.
 
 ## Permissions to justify
 
-| Permission                        | Why                                                                                       |
-| --------------------------------- | ----------------------------------------------------------------------------------------- |
-| `storage`                         | Save the user's keywords (sync across their devices)                                      |
-| `scripting`                       | Added by Plasmo to register the page-world script used to read YouTube's public page data |
-| Host: `https://www.youtube.com/*` | Read feed item titles and hide non-matching items                                         |
+| Permission                          | Why                                                                                       |
+| ----------------------------------- | ----------------------------------------------------------------------------------------- |
+| `storage`                           | Save the user's keywords (sync across their devices)                                      |
+| `scripting`                         | Added by Plasmo to register the page-world script used to read YouTube's public page data |
+| Host: `https://www.youtube.com/*`   | Read feed item titles and hide non-matching items                                         |
+| Host: `https://www.facebook.com/*`  | Read post text and author names in the feed and hide non-matching posts                   |
+| Host: `https://www.instagram.com/*` | Read captions and author names in the feed and hide non-matching posts                    |
 
-Host access for Facebook and Instagram is added only when those adapters ship. Request the narrowest
-permissions that work, because broad host permissions slow reviews.
+Three hosts, each limited to its own site. Request the narrowest permissions that work, because broad
+host permissions slow reviews.
 
 ## Reviewer-facing description of behaviour
 

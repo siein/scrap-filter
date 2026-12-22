@@ -13,7 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Nothing yet.
+- Facebook and Instagram adapters (beta), content scripts, and host permissions for both.
+- `pnpm verify:live` and `docs/VERIFY_LIVE.md` to check selectors against the real sites.
+- Real Firefox extension id (GUID).
 
 ## [0.1.0] - 2026-12-22
 

@@ -8,3 +8,5 @@ test-results/
 .DS_Store
 .env*
 .parcel-cache/
+.live-profile/
+*.tsbuildinfo

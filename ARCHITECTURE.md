@@ -174,7 +174,7 @@ Rules for cross-browser code:
 
 ## Implementing a new adapter
 
-This is the main extension point, and where we most want contributions. Facebook and Instagram are stubs waiting for you.
+This is the main extension point, and where we most want contributions. Facebook and Instagram have first implementations; their selectors need ongoing care as those sites change markup.
 
 **Start here:** [`src/adapters/facebook/facebook-adapter.ts`](src/adapters/facebook/facebook-adapter.ts) and [`src/adapters/instagram/instagram-adapter.ts`](src/adapters/instagram/instagram-adapter.ts). Each has a "CONTRIBUTE HERE" banner and `TODO(contribute)` markers.
 
@@ -189,7 +189,7 @@ This is the main extension point, and where we most want contributions. Facebook
 - [ ] **Content script** `src/contents/<platform>.ts` (copy [`youtube.ts`](src/contents/youtube.ts), swap the adapter, set `matches`).
 - [ ] **Host permission** for the site added to `manifest.host_permissions` in `package.json`.
 - [ ] **Options page**: enable the platform's checkbox in `src/options.tsx` (`ready: true`).
-- [ ] **Remove the stub test** for your platform from `src/adapters/stubs.test.ts`.
+- [ ] Add tests next to the adapter (see the Facebook adapter test for the pattern).
 - [ ] **Manual test** in Chrome and Firefox on the real site, logged in and logged out. Describe what you checked in the PR.
 - [ ] **Docs**: update the README status table and `CHANGELOG.md` (Unreleased).
 
