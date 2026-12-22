@@ -8,11 +8,13 @@ import { hashString } from '~lib/hash'
  * role="feed", role="article", and link/aria patterns. All selectors live in SELECTORS so a DOM
  * change means a one-file fix.
  *
- * STATUS: logic is covered by tests on synthetic markup. It still needs verification against the
- * live, logged-in site (see docs/VERIFY_LIVE.md); Facebook changes its markup often.
+ * STATUS: checked against the live logged-in home page (Dec 2026): there is NO role="feed"
+ * container, posts are role="article" elements without an aria-label, and comments/replies are
+ * role="article" elements WITH an aria-label ("Comment by..."). Post-body markup could not be seen
+ * (the feed only showed loading placeholders), so text/author selectors are still unverified.
+ * Facebook changes its markup often; see docs/VERIFY_LIVE.md.
  */
 export const SELECTORS = {
-  feed: '[role="feed"]',
   article: '[role="article"]',
   /** Post body text (several historical hooks, newest first). */
   message:
@@ -38,17 +40,14 @@ function postIdFromHref(href: string): string | null {
   }
 }
 
-/** A post's article is nested inside the feed; comments are articles nested inside a post. */
-function isTopLevelPost(article: HTMLElement): boolean {
-  return article.parentElement?.closest(SELECTORS.article) == null
-}
-
-/** The element to hide: the feed's direct child that contains the article (no empty gap). */
-function outerCell(article: HTMLElement): HTMLElement {
-  const feed = article.closest<HTMLElement>(SELECTORS.feed)
-  let node: HTMLElement = article
-  while (feed && node.parentElement && node.parentElement !== feed) node = node.parentElement
-  return feed ? node : article
+/**
+ * Posts are articles with no aria-label and not nested in another article. Comments and replies
+ * are articles too, but carry an aria-label ("Comment by ..."); that is locale-independent.
+ */
+function isPost(article: HTMLElement): boolean {
+  return (
+    !article.hasAttribute('aria-label') && article.parentElement?.closest(SELECTORS.article) == null
+  )
 }
 
 export function createFacebookAdapter(): PlatformAdapter {
@@ -58,11 +57,9 @@ export function createFacebookAdapter(): PlatformAdapter {
     matches: (url) => url.hostname === 'www.facebook.com' || url.hostname === 'facebook.com',
 
     scan(root) {
-      const cells = new Set<HTMLElement>()
-      root.querySelectorAll<HTMLElement>(`${SELECTORS.feed} ${SELECTORS.article}`).forEach((a) => {
-        if (isTopLevelPost(a)) cells.add(outerCell(a))
-      })
-      return [...cells]
+      // Hide the article itself: walking up to a wrapper risks hiding containers that later
+      // posts load into, since the real page has no feed container to stop at.
+      return [...root.querySelectorAll<HTMLElement>(SELECTORS.article)].filter(isPost)
     },
 
     extractMetadata(el): PostMetadata | null {

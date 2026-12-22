@@ -1,18 +1,18 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createInstagramAdapter, HIDDEN_ATTR } from './instagram-adapter'
 
-// SYNTHETIC markup modelled on Instagram's semantic structure (<article>, header link, /p/ links).
-// It is NOT a capture of the live site: verify against the real feed using docs/VERIFY_LIVE.md.
+// SYNTHETIC markup. The structure (main > article, first /username/ link as author, /p/<code>/
+// permalinks, no <header>) was confirmed on the live feed; see docs/VERIFY_LIVE.md.
 const FEED = `
 <main>
   <article id="a1">
-    <header><a href="/rustacean/">rustacean</a></header>
+    <div><a href="/rustacean/">rustacean</a></div>
     <a href="/p/CxAbC123/">post</a>
     <h1>Learning rust programming</h1>
     <span dir="auto">great crate</span>
   </article>
   <article id="a2">
-    <header><a href="/prankster/">prankster</a></header>
+    <div><a href="/prankster/">prankster</a></div>
     <a href="/reel/Rl99/">reel</a>
     <span dir="auto">prank time</span>
   </article>
@@ -51,6 +51,12 @@ describe('instagram adapter', () => {
       id: 'Rl99',
       kind: 'reel',
     })
+  })
+
+  it('ignores non-profile links such as /explore/ when finding the author', () => {
+    document.body.innerHTML =
+      '<main><article id="x"><a href="/explore/">Explore</a><a href="/realuser/">realuser</a><span dir="auto">hi</span></article></main>'
+    expect(adapter.extractMetadata(document.getElementById('x')!)?.author).toBe('realuser')
   })
 
   it('returns null for a loading skeleton', () => {

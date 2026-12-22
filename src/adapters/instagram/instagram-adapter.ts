@@ -8,12 +8,14 @@ import { hashString } from '~lib/hash'
  * posts, a header link for the author, and /p/<code>/ or /reel/<code>/ permalinks.
  * All selectors live in SELECTORS so a DOM change means a one-file fix.
  *
- * STATUS: logic is covered by tests on synthetic markup. It still needs verification against the
- * live, logged-in site (see docs/VERIFY_LIVE.md); Instagram changes its markup often.
+ * STATUS: checked against the live logged-in home feed (Dec 2026): posts are <article> in <main>,
+ * the author is the first /username/ profile link (there is no <header>), and permalinks are
+ * /p/<code>/. Instagram changes its markup often; see docs/VERIFY_LIVE.md.
  */
 export const SELECTORS = {
   post: 'main article, article',
-  author: 'header a[href^="/"]:not([href*="/p/"]):not([href*="/reel/"])',
+  /** Profile links look like /username/ (verified on the live feed; there is no <header>). */
+  link: 'a[href]',
   permalink: 'a[href*="/p/"], a[href*="/reel/"]',
   /** Caption and comment text spans. */
   text: 'h1, span[dir="auto"]',
@@ -22,6 +24,18 @@ export const SELECTORS = {
 export const HIDDEN_ATTR = 'data-sf-hidden'
 
 const MAX_TEXT = 1500
+const PROFILE_HREF = /^\/([A-Za-z0-9._]+)\/$/
+const RESERVED = new Set(['explore', 'reels', 'direct', 'accounts', 'stories', 'p', 'reel'])
+
+/** First link that points at a user profile, e.g. /username/. */
+function findAuthor(el: HTMLElement): string | undefined {
+  for (const a of el.querySelectorAll<HTMLAnchorElement>(SELECTORS.link)) {
+    const m = PROFILE_HREF.exec(a.getAttribute('href') ?? '')
+    const name = a.textContent?.trim()
+    if (m && !RESERVED.has(m[1] as string) && name) return name.slice(0, 200)
+  }
+  return undefined
+}
 
 function postIdFromHref(href: string): { id: string; reel: boolean } | null {
   const m = /\/(p|reel)\/([\w-]+)/.exec(href)
@@ -39,8 +53,7 @@ export function createInstagramAdapter(): PlatformAdapter {
     },
 
     extractMetadata(el): PostMetadata | null {
-      const author =
-        el.querySelector(SELECTORS.author)?.textContent?.trim().slice(0, 200) || undefined
+      const author = findAuthor(el)
 
       const text = [...el.querySelectorAll<HTMLElement>(SELECTORS.text)]
         .map((n) => n.textContent?.trim() ?? '')
